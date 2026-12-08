@@ -224,6 +224,9 @@ export function validateManifestShape(data) {
       return fail(`manifest: invalid capturedAt for "${e.name}"`);
     if (e.uploadedAt !== undefined && !Number.isFinite(e.uploadedAt))
       return fail(`manifest: invalid uploadedAt for "${e.name}"`);
+    // The local file a photo was uploaded from, normalized: how a folder finds it again.
+    if (e.source !== undefined && !isPhotoName(e.source))
+      return fail(`manifest: invalid source for "${e.name}"`);
   }
   return OK;
 }

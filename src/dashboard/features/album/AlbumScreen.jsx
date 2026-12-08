@@ -14,6 +14,7 @@ import { AlbumGrouping } from './AlbumGrouping.jsx';
 import { categoriesEnabled, featuredCount } from '../../lib/categories.js';
 import { PhotoGrid } from './PhotoGrid.jsx';
 import { UploadPanel } from './UploadPanel.jsx';
+import { FolderCompare } from './FolderCompare.jsx';
 import { photoCount } from '../../lib/album-summary.js';
 import './album.css';
 
@@ -70,6 +71,22 @@ export function AlbumScreen() {
     setDeletingPhoto(null);
   };
 
+  // A photo replaced from the folder: the cover and the home image follow it, and the old
+  // photo's waiting copy goes, as when it is deleted.
+  const followReplaced = pairs => {
+    for (const { from, to, width, height } of pairs) {
+      setAlbums(prev =>
+        prev.map(item =>
+          item.slug === slug && item.coverName === from
+            ? { ...item, coverName: to, coverWidth: width, coverHeight: height }
+            : item,
+        ),
+      );
+      if (isHero(from)) setSite(prev => ({ ...prev, hero: { ...prev.hero, name: to } }), { now: true });
+      request(`/api/admin/staging/${slug}/${encodeURIComponent(from)}`, { method: 'DELETE' }).catch(() => {});
+    }
+  };
+
   const deleteAlbum = () => {
     if (manifestError || !photos) return;
     if (heroHere) clearHero();
@@ -115,6 +132,18 @@ export function AlbumScreen() {
         </div>
       </div>
 
+      {photos && (
+        <FolderCompare
+          slug={slug}
+          photos={photos}
+          setManifest={setManifest}
+          disabled={manifestError}
+          onRemove={name => {
+            if (!manifestError) setDeletingPhoto(name);
+          }}
+          onReplaced={followReplaced}
+        />
+      )}
       {photos && (
         <UploadPanel
           slug={slug}

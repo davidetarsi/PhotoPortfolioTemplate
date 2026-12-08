@@ -25,6 +25,45 @@ function makeDeps() {
 }
 
 describe('runBatch', () => {
+  it('mette la sostituta al posto della foto che sostituisce', async () => {
+    const d = makeDeps();
+    const existing = ['a.webp', 'b.webp', 'c.webp'].map(name => ({ name, width: 1, height: 1 }));
+    const b = file('b.jpg');
+    const res = await runBatch({
+      files: [b],
+      existingManifest: existing,
+      replaces: new Map([[b, 'b.webp']]),
+      ...d,
+    });
+    expect(res.manifest.map(e => e.name)).toEqual(['a.webp', 'b-2.webp', 'c.webp']);
+    expect(res.manifest[1].source).toBe('b.webp');
+    expect(res.replaced).toEqual([{ from: 'b.webp', to: 'b-2.webp', width: 10, height: 20 }]);
+    expect(d.putManifest).toHaveBeenCalledWith(res.manifest, res.replaced);
+  });
+
+  it('tiene la vecchia foto quando la sostituta non si carica', async () => {
+    const d = makeDeps();
+    d.uploadPhoto = vi.fn(async () => {
+      throw new Error('rete');
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const existing = [{ name: 'b.webp', width: 1, height: 1 }];
+    const b = file('b.jpg');
+    const res = await runBatch({
+      files: [b],
+      existingManifest: existing,
+      replaces: new Map([[b, 'b.webp']]),
+      ...d,
+    });
+    expect(res.manifest).toEqual(existing);
+    expect(res.replaced).toEqual([]);
+  });
+
+  it('ricorda come source il nome del file prima del contatore', async () => {
+    const d = makeDeps();
+    const res = await runBatch({ files: [file('DSC.jpg')], existingManifest: [{ name: 'dsc.webp' }], ...d });
+    expect(res.uploaded[0]).toMatchObject({ name: 'dsc-2.webp', source: 'dsc.webp' });
+  });
   it('assegna nomi dedotti PRIMA degli upload (dedup su manifest + batch)', async () => {
     const d = makeDeps();
     const existing = [{ name: 'img_001.webp', width: 1, height: 1 }];

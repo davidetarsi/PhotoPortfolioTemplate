@@ -60,6 +60,7 @@ Questo template sta nel mezzo. Il sito è statico e velocissimo, ma le foto vivo
 
 - **Pagine** — home con gli album, pagina album con griglia e lightbox, pagina About con un form di contatto funzionante.
 - **Dashboard React `/admin`** — modifica sito e album, guarda l'anteprima, carica e riordina le foto e pubblica quando la bozza è pronta. Le modifiche restano in una bozza privata fino alla pubblicazione.
+- **Confronto tra un album e una cartella** — la dashboard elenca cosa caricare, sostituire o togliere rispetto a una cartella tenuta dal tuo programma di foto (per esempio una cartella di pubblicazione di Lightroom), così sai sempre da quale file viene ogni foto. Vedi [docs/folder-compare.md](docs/folder-compare.md) (in inglese).
 - **Accesso protetto** da Cloudflare Access e verifica del JWT nel Worker — le API della dashboard sotto `/api/admin/*` richiedono una sessione autenticata. `/admin` e i suoi sottopercorsi non possono essere incorporati in un frame.
 - **Messaggi di contatto privati** — vengono salvati in un bucket R2 privato e letti o eliminati nella schermata **Messaggi** della dashboard; non finiscono mai nel bucket pubblico delle foto. Turnstile aiuta a tenere fuori lo spam.
 - **Pagine e componenti tuoi** — aggiungi un archivio o una pagina per progetto, oppure sostituisci la landing, la navigazione o la griglia delle foto, da `custom/`, senza modificare i file del template.

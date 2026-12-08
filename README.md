@@ -58,6 +58,7 @@ It's meant for **photographers who can code**, or for anyone setting up a site f
 
 - **Pages** — home with the albums, album page with grid and lightbox, an About page with a working contact form.
 - **React `/admin` dashboard** — edit the site and albums, preview changes, upload and reorder photos, and publish when the draft is ready. Changes stay in a private draft until you publish them.
+- **Compare an album with a folder** — the dashboard lists what to upload, replace or remove against a folder your photo tool keeps (e.g. a Lightroom publish folder), so you always know which file each photo comes from. See [docs/folder-compare.md](docs/folder-compare.md).
 - **Protected access** through Cloudflare Access and Worker JWT validation — dashboard APIs under `/api/admin/*` require an authenticated session. `/admin` and its subpaths cannot be embedded in a frame.
 - **Contact messages kept private** — they are stored in a private R2 bucket and read or deleted from the dashboard's **Messages** screen; they never go to the public photo bucket. Turnstile helps keep spam out.
 - **Your own pages and components** — add an archive or one page per project, or replace the landing, the navigation or the photo grid, from `custom/`, without editing template files.

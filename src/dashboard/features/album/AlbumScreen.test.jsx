@@ -14,6 +14,15 @@ vi.mock('../../../../config/admin.config.js', () => ({
   adminConfig: { backgroundImageUrl: '', categories: false },
 }));
 
+// The browser's compression, replaced: every photo becomes a small WebP.
+vi.mock('../../lib/encoder.js', () => ({
+  makeProcessDeps: async () => ({
+    decode: async () => ({ bitmap: {}, width: 4, height: 3 }),
+    encode: async () => new Blob(['w'], { type: 'image/webp' }),
+    extractCapturedAt: async () => undefined,
+  }),
+}));
+
 const t = texts.admin.album;
 beforeAll(installDialogPolyfill);
 
@@ -413,5 +422,61 @@ describe('open album', () => {
     await screen.findByLabelText(t.titleLabel);
     expect(screen.queryByLabelText(t.categoryLabel)).toBeNull();
     expect(screen.queryByRole('checkbox', { name: t.featuredLabel })).toBeNull();
+  });
+
+  describe('compare with a folder', () => {
+    const edited = [photo('a.webp'), { ...photo('b.webp'), uploadedAt: 1 }, photo('c.webp')];
+    const replaceB = async () => {
+      await screen.findByRole('button', { name: t.compare.button });
+      fireEvent.change(document.querySelector('input[webkitdirectory]'), {
+        target: { files: [new File(['x'], 'b.jpg', { type: 'image/jpeg', lastModified: 5 })] },
+      });
+      fireEvent.click(screen.getByRole('button', { name: t.compare.replaceAll }));
+    };
+
+    it('replacing the cover moves the cover to the new photo', async () => {
+      const fetchMock = worker({
+        'GET /api/admin/draft/albums/notte/manifest': [edited],
+        'PUT /api/admin/staging/notte/b-2.webp': { ok: true },
+        'DELETE /api/admin/staging/notte/b.webp': { ok: true },
+      });
+      renderAt('/album/notte');
+      await replaceB();
+      await screen.findByText(t.uploadSuccessOne, { selector: 'p' });
+      await act(() => queue.flush());
+      expect(lastPut(fetchMock, '/api/admin/draft/albums/notte/manifest').map(p => p.name)).toEqual([
+        'a.webp',
+        'b-2.webp',
+        'c.webp',
+      ]);
+      expect(lastPut(fetchMock, '/api/admin/draft/albums').albums[0]).toMatchObject({
+        coverName: 'b-2.webp',
+        coverWidth: 4,
+        coverHeight: 3,
+      });
+      expect(
+        fetchMock.mock.calls.some(
+          ([path, init]) => path === '/api/admin/staging/notte/b.webp' && init?.method === 'DELETE',
+        ),
+      ).toBe(true);
+    });
+
+    it('replacing the home image moves the home image', async () => {
+      const fetchMock = worker({
+        'GET /api/admin/draft': {
+          ...DRAFT,
+          site: { ...DRAFT.site, hero: { album: 'notte', name: 'b.webp' } },
+        },
+        'GET /api/admin/draft/albums/notte/manifest': [edited],
+        'PUT /api/admin/staging/notte/b-2.webp': { ok: true },
+        'DELETE /api/admin/staging/notte/b.webp': { ok: true },
+        'PUT /api/admin/draft/site': { ok: true },
+      });
+      renderAt('/album/notte');
+      await replaceB();
+      await screen.findByText(t.uploadSuccessOne, { selector: 'p' });
+      await act(() => queue.flush());
+      expect(lastPut(fetchMock, '/api/admin/draft/site').hero).toEqual({ album: 'notte', name: 'b-2.webp' });
+    });
   });
 });
