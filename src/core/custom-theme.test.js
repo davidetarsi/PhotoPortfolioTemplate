@@ -18,9 +18,15 @@ describe('lazy custom theme order', () => {
 
     keepCustomThemeLast();
 
-    const hrefs = () => [...document.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute('href'));
+    const hrefs = () =>
+      [...document.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute('href'));
     expect(original.isConnected).toBe(true);
-    expect(hrefs()).toEqual(['/assets/base.css', '/assets/theme.css', '/assets/lazy.css', '/assets/theme.css']);
+    expect(hrefs()).toEqual([
+      '/assets/base.css',
+      '/assets/theme.css',
+      '/assets/lazy.css',
+      '/assets/theme.css',
+    ]);
 
     document.querySelectorAll('link[data-custom-theme]')[1].dispatchEvent(new Event('load'));
 
