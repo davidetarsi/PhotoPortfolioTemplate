@@ -7,6 +7,7 @@ import { checkLink, completeLinkUrl } from '../../lib/links.js';
 import { Sheet } from '../../ui/Sheet.jsx';
 import { Button } from '../../ui/Button.jsx';
 import { LinkIcon } from '../../ui/LinkIcon.jsx';
+import { LinkAreaChoice } from './LinkAreaChoice.jsx';
 
 const t = texts.admin.site;
 const kindName = kind => LINK_KINDS[kind] ?? texts.links[kind] ?? kind;
@@ -14,6 +15,7 @@ const kindName = kind => LINK_KINDS[kind] ?? texts.links[kind] ?? kind;
 export function LinkSheet({ open, link, onDone, onRemove, onClose, side = false }) {
   const [url, setUrl] = useState('');
   const [label, setLabel] = useState('');
+  const [area, setArea] = useState(undefined);
   const [problem, setProblem] = useState(null);
   const urlId = useId();
   const labelId = useId();
@@ -22,6 +24,7 @@ export function LinkSheet({ open, link, onDone, onRemove, onClose, side = false 
     if (!open) return;
     setUrl(link?.url ?? '');
     setLabel(link?.label ?? '');
+    setArea(link?.area);
     setProblem(null);
   }, [open, link]);
   const kind = linkKind(completeLinkUrl(url));
@@ -31,7 +34,7 @@ export function LinkSheet({ open, link, onDone, onRemove, onClose, side = false 
       setProblem(checked.problem);
       return;
     }
-    onDone(checked.link);
+    onDone(area ? { ...checked.link, area } : checked.link);
   };
   const message =
     problem === 'url'
@@ -85,6 +88,7 @@ export function LinkSheet({ open, link, onDone, onRemove, onClose, side = false 
           }}
         />
         <p className="dash-hint">{formatText(t.linkLabelHint, { kind: kindName(kind) })}</p>
+        <LinkAreaChoice area={area} onChange={setArea} />
         {message && (
           <p id={errorId} className="dash-form__error" role="alert">
             {message}

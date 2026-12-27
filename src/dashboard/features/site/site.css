@@ -159,6 +159,57 @@
   flex: none;
 }
 
+/* Where a link shows: the look of the switch between the areas (app.css). */
+.dash-link-area {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dash-link-area legend {
+  margin-bottom: 0.45rem;
+  padding: 0;
+}
+.dash-link-area__choices {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid var(--admin-line);
+  border-radius: 24px;
+}
+.dash-link-area__choice {
+  position: relative;
+  flex: 1 1 auto;
+}
+.dash-link-area__choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dash-link-area__choice span {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  color: var(--admin-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.dash-link-area__choice input:checked + span {
+  background: var(--admin-raised);
+  color: var(--admin-ink);
+  box-shadow: inset 0 0 0 1.5px var(--admin-accent);
+}
+.dash-link-area__choice input:focus-visible + span {
+  outline: 2px solid var(--admin-ink);
+  outline-offset: 2px;
+}
+
 .dash-hero-row__value {
   display: flex;
   align-items: center;

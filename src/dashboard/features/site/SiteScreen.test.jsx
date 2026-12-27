@@ -276,6 +276,14 @@ describe('Site screen', () => {
       expect(up.isConnected).toBe(true);
     });
 
+    it('does not ask where a link shows when the site has no areas', async () => {
+      linksWorker([]);
+      renderSite();
+      fireEvent.click(await addButton());
+      const sheet = await screen.findByRole('dialog', { name: t.newLink });
+      expect(within(sheet).queryByRole('radio')).toBeNull();
+    });
+
     it('offers no more links past the limit', async () => {
       linksWorker(Array.from({ length: MAX_LINKS }, (_, i) => ({ url: `https://example.com/${i}` })));
       renderSite();

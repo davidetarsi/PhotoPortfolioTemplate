@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linkKind, linkLabel, normalizeLinks } from './site-links.js';
+import { linkKind, linkLabel, linksFor, normalizeLinks } from './site-links.js';
 
 const texts = { links: { email: 'Email', website: 'Website' } };
 
@@ -26,6 +26,19 @@ describe('linkLabel', () => {
     expect(linkLabel({ url: 'mailto:a@b.c' }, texts)).toBe('Email');
     expect(linkLabel({ url: 'https://example.com' }, texts)).toBe('Website');
     expect(linkLabel({ url: 'https://example.com' }, {})).toBe('https://example.com');
+  });
+});
+
+describe('linksFor', () => {
+  it('gives an area its own links and the ones shown everywhere, in order', () => {
+    const own = { url: 'https://instagram.com/x', area: 'main' };
+    const everywhere = { url: 'mailto:a@b.c' };
+    const other = { url: 'https://github.com/x', area: 'recipes' };
+    expect(linksFor([own, everywhere, other], 'main')).toEqual([own, everywhere]);
+    expect(linksFor([own, everywhere, other], 'recipes')).toEqual([everywhere, other]);
+  });
+  it('no links: an empty list', () => {
+    expect(linksFor(undefined, 'main')).toEqual([]);
   });
 });
 

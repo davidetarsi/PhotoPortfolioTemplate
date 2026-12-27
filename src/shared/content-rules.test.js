@@ -74,6 +74,14 @@ describe('validateSiteShape', () => {
       }).ok,
     ).toBe(true);
   });
+  it('accepts the area of a link, and refuses one that is not a slug', () => {
+    const withArea = area => validateSiteShape({ ...ok, links: [{ url: 'https://x.y', area }] }).ok;
+    expect(withArea('main')).toBe(true);
+    expect(withArea('')).toBe(false);
+    expect(withArea('Not A Slug')).toBe(false);
+    expect(withArea(['main'])).toBe(false);
+  });
+
   it('rejects bad links', () => {
     expect(validateSiteShape({ ...ok, links: {} }).ok).toBe(false);
     expect(validateSiteShape({ ...ok, links: [{ url: 'http://insecure.example' }] }).ok).toBe(false);

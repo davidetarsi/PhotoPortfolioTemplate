@@ -66,6 +66,10 @@ git push origin main
 
 ## When an update changes behaviour
 
+### A link can belong to one area of the site
+
+With areas in `custom/dashboard.jsx`, the dashboard asks where each link shows and saves it as `area` on the link. `src/api/index.js` also exports `linksFor(links, area)`, for your footers to show only theirs (see `docs/dashboard-extensions.md`). Links saved before show everywhere, and nothing changes for a fork without areas.
+
 ### The lightbox photo fades in whole
 
 The lightbox keeps the photo hidden (`data-loading` on `.lightbox__img`) until it is loaded and decoded, then fades it in over 0.3 s, or at once with reduced motion. A photo already in the cache shows at once. A custom lightbox slot is not affected.

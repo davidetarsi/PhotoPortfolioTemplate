@@ -125,6 +125,8 @@ export function validateSiteShape(data) {
       ) {
         return fail(`site.links: label must be a string of at most ${MAX_LINK_LABEL} characters`);
       }
+      if (link.area !== undefined && (typeof link.area !== 'string' || !SLUG_RE.test(link.area)))
+        return fail('site.links: area is invalid');
     }
   }
   if (data.texts !== undefined) {

@@ -70,10 +70,20 @@ export function linkLabel(link, texts) {
 }
 
 /**
+ * The links one part of the site shows, in order: its own and the ones shown everywhere.
+ * @param {Array<{url: string, label?: string, area?: string}>} [links]
+ * @param {string} area - 'main' for the photography, or the id of an area of custom/dashboard.jsx.
+ * @returns {Array<{url: string, label?: string, area?: string}>}
+ */
+export function linksFor(links, area) {
+  return (links ?? []).filter(link => !link.area || link.area === area);
+}
+
+/**
  * The site's links in the current shape. A site saved before links existed has
  * `social: { network: url }`: its https:// and mailto: addresses become links, in order.
  * @param {{links?: Array, social?: object}} site
- * @returns {Array<{url: string, label?: string}>}
+ * @returns {Array<{url: string, label?: string, area?: string}>}
  */
 export function normalizeLinks(site) {
   if (Array.isArray(site?.links)) return site.links;

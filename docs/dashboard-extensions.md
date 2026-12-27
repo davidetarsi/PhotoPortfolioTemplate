@@ -120,9 +120,21 @@ export default {
 | `collection` | optional: the collection whose changes and problems this area names |
 | `describeChange(change)`, `describeProblem(problem)` | optional: one line of text, or nothing to use the generic one |
 | `sitePanel` | optional: an element shown at the end of the Site screen |
-| `previewPath` | optional: the page "Preview" opens, with `?preview=1`. Without it the button is hidden in this area |
+| `previewPath` | optional: the page "Preview" opens, with `?preview=1`; the Site screen shows it while a link of this area is edited. Without it the button is hidden in this area |
 
 Site, Messages and Hearts are shared by every area.
+
+### Links of an area
+
+With at least one area, the dashboard asks where each of the site's links shows: in the albums' part, in one area, or everywhere. The choice is saved as `area` on the link (`'main'` for the albums' part, otherwise the area's `id`); a link without it shows everywhere. Your pages choose what to show with `linksFor` of `/src/api/index.js`:
+
+```js
+import { linksFor } from '/src/api/index.js';
+
+const links = linksFor(site.links, 'recipes'); // the links of this area and the ones shown everywhere
+```
+
+The template's own footer shows them all.
 
 ## Your screens
 

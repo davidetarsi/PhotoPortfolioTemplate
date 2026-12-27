@@ -56,7 +56,7 @@ The page lifecycle owns each returned handle and calls `destroy()` once on a non
 - `container` — the `#landing` element of `index.html`. It has `display: contents`, so it adds no box of its own.
 - `ctx.texts` — the UI texts from `config/texts.config.js`, for the skeleton drawn before the data arrives.
 - `ctx.data` — a **promise** of `{ site, albums, albumsError, r2PublicUrl, texts }`. It never rejects: a failed load arrives as `albums === null` with `albumsError` set.
-  - `site` — `{ name, bio, heroUrl, links, texts }`, read from R2 with the build values as fallback. `heroUrl` is a full URL or `null`. `links` is an ordered array of `{ url, label? }` (`https://` or `mailto:` addresses); `linkLabel(link, texts)` from the public API gives the text to show. `site.texts` holds the page texts edited from the dashboard, by dotted key.
+  - `site` — `{ name, bio, heroUrl, links, texts }`, read from R2 with the build values as fallback. `heroUrl` is a full URL or `null`. `links` is an ordered array of `{ url, label?, area? }` (`https://` or `mailto:` addresses); `linkLabel(link, texts)` from the public API gives the text to show, and `linksFor(links, area)` the links of [one area of the site](dashboard-extensions.md#links-of-an-area). `site.texts` holds the page texts edited from the dashboard, by dotted key.
   - `texts` — the UI texts with the dashboard's edits applied: use these once the data has arrived.
   - `albums` — an array of `{ slug, title, description, coverName }`, or `null` when the albums could not be loaded. `coverName` is the cover's file name or `null`; it is not a URL. Albums published by the dashboard also carry `coverWidth` and `coverHeight`, the cover's size in pixels.
   - `albumsError` — the error code when `albums` is `null` (for example `'NETWORK'`), otherwise `null`.
@@ -125,6 +125,7 @@ import { albumsToCards } from '/src/api/index.js';
 | `fetchSite` | `fetchSite()` | response envelope for site content |
 | `linkKind` | `linkKind(url)` | the kind of a link, from its address: `'instagram'`, `'github'`, … `'email'` for `mailto:`, otherwise `'website'` |
 | `linkLabel` | `linkLabel(link, texts)` | the text to show for a link: its own `label`, else the name of its kind |
+| `linksFor` | `linksFor(links, area)` | the links one [area of the site](dashboard-extensions.md#links-of-an-area) shows, in order |
 | `mountAlbumGallery` | `mountAlbumGallery(container, options)` | async shared photo-grid/lightbox slot mount; resolves to `{ destroy(), closeViewer() }` |
 | `on` | `on(type, listener)` | idempotent unsubscribe function |
 | `fetchCollection` | `fetchCollection(name, validate)` | as `fetchSite`, for a [collection](dashboard-extensions.md) of your own |

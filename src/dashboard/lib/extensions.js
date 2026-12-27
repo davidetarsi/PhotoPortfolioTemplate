@@ -62,6 +62,14 @@ export function areaAt(pathname, areas) {
 
 export const extensions = dashboardExtensions(customDashboard);
 
+/** The parts of the site a link can be shown in, `[{ id, label }]`: none when there is only one. */
+export const linkAreas = extensions.areas.length
+  ? [
+      { id: MAIN_AREA, label: extensions.mainLabel },
+      ...extensions.areas.map(({ id, label }) => ({ id, label })),
+    ]
+  : [];
+
 /** The area that shows a collection, to name its changes and problems; undefined for the site's own. */
 export const areaOfCollection = collection =>
   collection ? extensions.areas.find(area => area.collection === collection) : undefined;

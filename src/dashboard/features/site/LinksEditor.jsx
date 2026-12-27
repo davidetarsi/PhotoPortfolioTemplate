@@ -3,21 +3,27 @@ import { texts } from '../../../../config/texts.config.js';
 import { formatText } from '../../../shared/formatText.js';
 import { MAX_LINKS } from '../../../shared/content-rules.js';
 import { linkKind, linkLabel } from '../../../shared/site-links.js';
+import { linkAreas } from '../../lib/extensions.js';
 import { moveItem } from '../../lib/sortable.js';
 import { Button } from '../../ui/Button.jsx';
 import { LinkIcon } from '../../ui/LinkIcon.jsx';
 import { MoveButtons } from '../../ui/MoveButtons.jsx';
 import { useSortable } from '../../ui/useSortable.js';
+import { everywhere } from './LinkAreaChoice.jsx';
 import { LinkSheet } from './LinkSheet.jsx';
 
 const t = texts.admin.site;
+
+/** Where a link shows. Nothing for an area the site no longer has. */
+const areaName = ({ area }) => (area ? linkAreas.find(({ id }) => id === area)?.label : everywhere);
+
 export function LinksEditor({ links, onChange, onOpen, onClose, side = false }) {
   const [editing, setEditing] = useState(null);
   const move = (from, to) => onChange(prev => moveItem(prev, from, to));
   const listRef = useSortable(move);
   const open = index => {
     setEditing({ index });
-    onOpen();
+    onOpen(links[index]?.area);
   };
   const close = () => {
     setEditing(null);
@@ -25,6 +31,7 @@ export function LinksEditor({ links, onChange, onOpen, onClose, side = false }) 
   };
   const done = link => {
     const { index } = editing;
+    onOpen(link.area);
     onChange(prev => (index === -1 ? [...prev, link] : prev.map((item, i) => (i === index ? link : item))));
     close();
   };
@@ -56,6 +63,7 @@ export function LinksEditor({ links, onChange, onOpen, onClose, side = false }) 
                 <span className="dash-site-row__value dash-link-row__url">
                   {link.url.replace(/^(https:\/\/|mailto:)/, '')}
                 </span>
+                {linkAreas.length > 0 && <span className="dash-site-row__badge">{areaName(link)}</span>}
               </button>
               <span className="dash-link-row__move">
                 <MoveButtons

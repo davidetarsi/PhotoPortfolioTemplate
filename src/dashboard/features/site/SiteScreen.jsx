@@ -70,8 +70,9 @@ export function SiteScreen() {
       });
     } else setHeroSaving(false);
   };
-  const linksOpen = () => {
-    setPage('/');
+  // The page a link shows on: an area's own, when the area says which.
+  const showLinks = area => {
+    setPage(extensions.areas.find(({ id }) => id === area)?.previewPath ?? '/');
     preview.focus('site.links');
   };
 
@@ -114,7 +115,7 @@ export function SiteScreen() {
           <LinksEditor
             links={site?.links}
             onChange={changeLinks}
-            onOpen={linksOpen}
+            onOpen={showLinks}
             onClose={() => preview.focus(null)}
             side={wide}
           />
