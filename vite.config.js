@@ -32,10 +32,10 @@ const publicSiteOrigin = validatePublicSiteOrigin(process.env.PUBLIC_SITE_ORIGIN
 
 // Pagine aggiuntive del fork, facoltative: il template non spedisce mai custom/pages.config.js.
 // Un errore di configurazione ferma subito build, dev e test, con il nome del file.
-const customPagesFile = resolve(__dirname, 'custom/pages.config.js');
+const customPagesFile = resolve(import.meta.dirname, 'custom/pages.config.js');
 const customPages = existsSync(customPagesFile)
   ? validateCustomPages((await import(pathToFileURL(customPagesFile).href)).default, {
-      fileExists: path => existsSync(resolve(__dirname, path)),
+      fileExists: path => existsSync(resolve(import.meta.dirname, path)),
     })
   : [];
 
@@ -65,7 +65,7 @@ const publicPathForHtml = context => {
       value =>
         value === '/' ||
         value === '/index.html' ||
-        value === resolve(__dirname, 'index.html').replaceAll('\\', '/'),
+        value === resolve(import.meta.dirname, 'index.html').replaceAll('\\', '/'),
     )
   )
     return '/';
@@ -74,7 +74,7 @@ const publicPathForHtml = context => {
       value =>
         value === '/about' ||
         value === '/about.html' ||
-        value === resolve(__dirname, 'about.html').replaceAll('\\', '/'),
+        value === resolve(import.meta.dirname, 'about.html').replaceAll('\\', '/'),
     )
   )
     return '/about';
@@ -121,11 +121,14 @@ export default defineConfig({
     devRouteFallbackPlugin(),
     siteMetaPlugin(),
     createFontsPlugin(fonts),
-    createAdminThemePlugin({ root: __dirname }),
-    ...createCustomThemePlugins({ root: __dirname, publicPages: customPages.map(page => page.html) }),
+    createAdminThemePlugin({ root: import.meta.dirname }),
+    ...createCustomThemePlugins({
+      root: import.meta.dirname,
+      publicPages: customPages.map(page => page.html),
+    }),
     customPagesPlugin(customPages, { publicSiteOrigin }),
     sitemapPathsPlugin(customPages),
-    pageHeadsPlugin(customPages, { root: __dirname }),
+    pageHeadsPlugin(customPages, { root: import.meta.dirname }),
     headersPlugin(),
   ],
   test: {
@@ -142,12 +145,12 @@ export default defineConfig({
         if (!isExpectedBuildWarning(warning)) warn(warning);
       },
       input: {
-        main: resolve(__dirname, 'index.html'),
-        album: resolve(__dirname, 'album.html'),
-        about: resolve(__dirname, 'about.html'),
-        admin: resolve(__dirname, 'admin.html'),
-        ...customThemeRollupInput(resolve(__dirname, 'custom/theme.css')),
-        ...customPageInputs(customPages, path => resolve(__dirname, path)),
+        main: resolve(import.meta.dirname, 'index.html'),
+        album: resolve(import.meta.dirname, 'album.html'),
+        about: resolve(import.meta.dirname, 'about.html'),
+        admin: resolve(import.meta.dirname, 'admin.html'),
+        ...customThemeRollupInput(resolve(import.meta.dirname, 'custom/theme.css')),
+        ...customPageInputs(customPages, path => resolve(import.meta.dirname, path)),
       },
       output: {
         // React in a chunk of its own, with a stable name: shared by the dashboard and any
